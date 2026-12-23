@@ -1,0 +1,12 @@
+{
+  "name": "zeta-scene-deck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "빌드 없는 Manifest V3 장면 북마크 확장",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
