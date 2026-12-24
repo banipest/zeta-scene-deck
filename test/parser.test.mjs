@@ -27,3 +27,11 @@ test('카드 모델: 4종 이름, 크기와 메모, 알 수 없는 테마 폴백
   }
   assert.equal(cards.cardModel({text:'밤'},'constructor').name,'Midnight');
 });
+
+test('PNG 카드는 canvas.toBlob을 기다리지 않고 바로 변환한다', async () => {
+  const png=Buffer.from([0x89,0x50,0x4e,0x47]);
+  const blob=cards.pngBlob({toDataURL:()=>'data:image/png;base64,'+png.toString('base64'),toBlob(){throw new Error('사용하지 않음');}});
+  assert.equal(blob.type,'image/png');
+  assert.deepEqual(Buffer.from(await blob.arrayBuffer()),png);
+  assert.throws(()=>cards.pngBlob({toDataURL:()=>'data:,'}),/PNG를 저장할 수 없어요/);
+});

@@ -54,9 +54,18 @@
   }
   async function downloadCard(scene,name){
     const canvas=renderCard(scene,name);
-    const blob=await new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error('PNG를 저장할 수 없어요.')),'image/png'));
+    downloadBlobFrom(canvas,name);
+  }
+  // canvas.toBlob은 유휴 시간에 처리돼 화면이 바쁘거나 가려지면 몇 초씩 밀린다. 카드 한 장은 작아서 바로 변환한다.
+  function pngBlob(canvas){
+    const [head,data]=canvas.toDataURL('image/png').split(',');
+    if(!data||!head.startsWith('data:image/png')) throw new Error('PNG를 저장할 수 없어요.');
+    return new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'image/png'});
+  }
+  function downloadBlobFrom(canvas,name){
+    const blob=pngBlob(canvas);
     downloadBlob(blob,'scene-deck-'+name.toLowerCase()+'.png');
   }
-  deck.cards={themes,cardModel,renderCard,downloadCard,downloadBlob};
+  deck.cards={themes,cardModel,renderCard,pngBlob,downloadCard,downloadBlob};
   if(typeof module!=='undefined') module.exports=deck.cards;
 })();
